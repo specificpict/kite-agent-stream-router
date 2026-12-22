@@ -2,6 +2,14 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { DynamicLoadBalancer } from "../src/load-balancer";
 
+/**
+ * Verifies that DynamicLoadBalancer ranks providers using the configured
+ * latency and success-rate weights.
+ *
+ * The test feeds five samples per provider into a window of size 5, then
+ * asserts that the faster, fully reliable provider receives the higher
+ * composite score and is selected as the best provider.
+ */
 describe("DynamicLoadBalancer Suite", () => {
   it("prioritizes provider with higher success rate and lower latency", () => {
     const balancer = new DynamicLoadBalancer({
@@ -13,7 +21,8 @@ describe("DynamicLoadBalancer Suite", () => {
     const fastReliable = "0xfast11111111111111111111111111111111111";
     const slowUnreliable = "0xslow22222222222222222222222222222222222";
 
-    // Feed feedbacks
+    // Feed feedbacks into the rolling window: fastReliable is always fast and
+    // successful, while slowUnreliable is slower with a 60% success rate.
     for (let i = 0; i < 5; i++) {
       balancer.recordFeedback({
         provider: fastReliable,
@@ -33,6 +42,7 @@ describe("DynamicLoadBalancer Suite", () => {
     const scoreFast = balancer.getScore(fastReliable);
     const scoreSlow = balancer.getScore(slowUnreliable);
 
+    // Higher success rate and lower latency should yield a better composite score.
     assert.ok(scoreFast.compositeScore > scoreSlow.compositeScore);
     assert.equal(balancer.selectBestProvider([fastReliable, slowUnreliable]), fastReliable);
   });

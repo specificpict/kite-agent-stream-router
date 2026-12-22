@@ -23,6 +23,7 @@ describe("DynamicLoadBalancer Suite", () => {
 
     // Feed feedbacks into the rolling window: fastReliable is always fast and
     // successful, while slowUnreliable is slower with a 60% success rate.
+    // Five samples fill the configured window exactly.
     for (let i = 0; i < 5; i++) {
       balancer.recordFeedback({
         provider: fastReliable,

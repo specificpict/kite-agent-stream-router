@@ -44,6 +44,7 @@ describe("DynamicLoadBalancer Suite", () => {
     const scoreSlow = balancer.getScore(slowUnreliable);
 
     // Higher success rate and lower latency should yield a better composite score.
+    assert.ok(scoreFast.compositeScore > 0, "expected reliable provider to have a positive score");
     assert.ok(scoreFast.compositeScore > scoreSlow.compositeScore);
     assert.equal(balancer.selectBestProvider([fastReliable, slowUnreliable]), fastReliable);
   });

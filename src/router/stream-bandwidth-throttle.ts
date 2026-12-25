@@ -12,6 +12,11 @@ export class StreamBandwidthThrottle {
   }
 
   public allowBytes(bytes: number): boolean {
+    // Edge case: non-positive or non-finite requests must not consume or inflate tokens.
+    if (!Number.isFinite(bytes) || bytes <= 0) {
+      return false;
+    }
+
     const now = Date.now();
     const elapsedSeconds = (now - this.lastRefill) / 1000;
     this.availableTokens = Math.min(this.capacity, this.availableTokens + elapsedSeconds * this.refillRatePerSec);

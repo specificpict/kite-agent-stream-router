@@ -4,11 +4,13 @@ export interface FeeDistributionReport {
   dustRefund: bigint;
 }
 
+const BASIS_POINTS_DENOMINATOR = 10000n;
+
 export class FeeSplitDistributor {
   public static distribute(totalAmount: bigint, splits: { recipient: string; bps: number }[]): FeeDistributionReport {
     let disbursed = 0n;
     const shares = splits.map((s) => {
-      const amount = (totalAmount * BigInt(s.bps)) / 10000n;
+      const amount = (totalAmount * BigInt(s.bps)) / BASIS_POINTS_DENOMINATOR;
       disbursed += amount;
       return {
         recipient: s.recipient,

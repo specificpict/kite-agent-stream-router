@@ -18,14 +18,29 @@ export class RouteCircuitBreaker {
   private circuits: Map<string, CircuitMetrics> = new Map();
 
   constructor(config?: Partial<CircuitBreakerConfig>) {
+    const failureThreshold = config?.failureThreshold ?? 3;
+    const recoveryTimeoutMs = config?.recoveryTimeoutMs ?? 15000;
+    const maxHalfOpenAttempts = config?.maxHalfOpenAttempts ?? 2;
+
     this.config = {
-      failureThreshold: config?.failureThreshold ?? 3,
-      recoveryTimeoutMs: config?.recoveryTimeoutMs ?? 15000,
-      maxHalfOpenAttempts: config?.maxHalfOpenAttempts ?? 2,
+      failureThreshold: this.isPositiveFinite(failureThreshold) ? failureThreshold : 3,
+      recoveryTimeoutMs: this.isPositiveFinite(recoveryTimeoutMs) ? recoveryTimeoutMs : 15000,
+      maxHalfOpenAttempts: this.isPositiveFinite(maxHalfOpenAttempts) ? maxHalfOpenAttempts : 2,
     };
   }
 
+  private isPositiveFinite(value: number): boolean {
+    return typeof value === "number" && Number.isFinite(value) && value > 0;
+  }
+
+  private assertValidRouteId(routeId: string): void {
+    if (typeof routeId !== "string" || routeId.trim().length === 0) {
+      throw new Error("RouteCircuitBreaker: routeId must be a non-empty string");
+    }
+  }
+
   public getCircuit(routeId: string): CircuitMetrics {
+    this.assertValidRouteId(routeId);
     let circuit = this.circuits.get(routeId);
     if (!circuit) {
       circuit = {

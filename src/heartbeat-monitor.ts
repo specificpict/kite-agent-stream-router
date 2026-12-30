@@ -38,3 +38,13 @@ export class ProviderHeartbeatMonitor {
     return entry.isHealthy;
   }
 }
+
+// Boundary assertion: a slot exactly at the threshold must still be healthy.
+const boundaryMonitor = new ProviderHeartbeatMonitor(50n);
+boundaryMonitor.recordHeartbeat('provider-a', 100n);
+if (!boundaryMonitor.assessHealth('provider-a', 150n)) {
+  throw new Error('Expected provider to remain healthy at exact timeout threshold');
+}
+if (boundaryMonitor.assessHealth('provider-a', 151n)) {
+  throw new Error('Expected provider to be unhealthy past timeout threshold');
+}
